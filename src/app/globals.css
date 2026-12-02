@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Paleta inspirada na marca: verde escuro + dourado + vermelho, fundo creme. */
+@theme {
+  --color-verde-900: #0c2a1e;
+  --color-verde-800: #103626;
+  --color-verde-700: #184d37;
+  --color-verde-600: #1f6347;
+  --color-dourado-400: #e3c272;
+  --color-dourado-500: #c79a3b;
+  --color-dourado-600: #a9801f;
+  --color-vermelho-600: #a62a22;
+  --color-creme-50: #faf6ee;
+  --color-creme-100: #f3ebdc;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-creme-50 text-[#2a2118] antialiased;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition
+    active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dourado-500;
+}
+@utility btn-ouro {
+  @apply btn bg-dourado-500 text-verde-900 shadow-sm hover:bg-dourado-400;
+}
+@utility btn-verde {
+  @apply btn bg-verde-700 text-creme-50 hover:bg-verde-600;
+}
+@utility btn-fantasma {
+  @apply btn border border-verde-700/20 bg-white text-verde-800 hover:bg-creme-100;
+}
+@utility campo {
+  @apply w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base outline-none transition
+    focus:border-dourado-500 focus:ring-2 focus:ring-dourado-400/40
+    placeholder:text-black/35;
+}
+@utility campo-erro {
+  @apply border-vermelho-600 focus:border-vermelho-600 focus:ring-vermelho-600/20;
+}
+
+/* Esconde a barra de rolagem dos filtros (visual limpo no celular). */
+.sem-scrollbar::-webkit-scrollbar { display: none; }
+.sem-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes sobe {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animar-sobe { animation: sobe 0.25s ease-out; }
