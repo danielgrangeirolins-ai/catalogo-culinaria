@@ -1,10 +1,7 @@
 // ===== PEDIDOS =====
 // Esta é a "costura" com o back-end do Douglas.
 // Hoje tudo é simulado no próprio navegador (localStorage) para o front funcionar
-// sozinho. Quando a API existir, trocamos só o corpo das funções abaixo:
-//   - enviarPedido  -> POST  /api/pedidos
-//   - buscarPedido  -> GET   /api/pedidos/:id
-// As telas não mudam, porque elas usam os tipos Pedido / StatusPedido.
+// sozinho. Quando a API existir, trocamos só o corpo das funções abaixo.
 
 import type { Produto } from "./produtos";
 
@@ -13,22 +10,21 @@ export type ItemPedido = {
   nome: string;
   precoUnitario: number;
   quantidade: number;
+  subtotal: number;
 };
 
 export type DadosCliente = {
   nome: string;
-  telefone: string; // só dígitos
+  telefone: string;
   observacao?: string;
 };
 
-// Andamento que a cozinha atualiza. A tela de acompanhamento mostra cada etapa.
 export type StatusPedido = "recebido" | "preparando" | "pronto" | "retirado";
 
-export const ETAPAS: { status: StatusPedido; titulo: string; descricao: string }[] = [
-  { status: "recebido", titulo: "Pedido recebido", descricao: "A loja recebeu seu pedido." },
-  { status: "preparando", titulo: "Preparando", descricao: "Estamos separando e fritando os croquetes." },
-  { status: "pronto", titulo: "Pronto para retirada", descricao: "Pode vir buscar! 🎉" },
-  { status: "retirado", titulo: "Retirado", descricao: "Pedido entregue. Bom apetite!" },
+export const ETAPAS: { id: StatusPedido; nome: string; descricao: string }[] = [
+  { id: "recebido", nome: "Pedido recebido", descricao: "A loja recebeu seu pedido." },
+  { id: "preparando", nome: "Preparando", descricao: "Estamos separando e fritando os croquetes." },
+  { id: "pronto", nome: "Pronto para retirada", descricao: "Pode vir buscar!" },
 ];
 
 export type Pedido = {
@@ -37,7 +33,7 @@ export type Pedido = {
   itens: ItemPedido[];
   total: number;
   status: StatusPedido;
-  criadoEm: string; // ISO
+  criadoEm: string;
 };
 
 const CHAVE = "culinaria-pedidos-v1";
@@ -53,54 +49,52 @@ function lerTodos(): Record<string, Pedido> {
 function salvarTodos(pedidos: Record<string, Pedido>) {
   try {
     localStorage.setItem(CHAVE, JSON.stringify(pedidos));
-  } catch {
-    // navegador bloqueando armazenamento: segue sem salvar
-  }
+  } catch {}
 }
 
-/** Monta os itens do pedido a partir do carrinho. */
 export function montarItens(carrinho: { produto: Produto; quantidade: number }[]): ItemPedido[] {
   return carrinho.map((i) => ({
     produtoId: i.produto.id,
     nome: i.produto.nome,
     precoUnitario: i.produto.preco,
     quantidade: i.quantidade,
+    subtotal: i.produto.preco * i.quantidade,
   }));
 }
 
-/**
- * Envia o pedido. HOJE: cria localmente e devolve.
- * DEPOIS: trocar por `await fetch('/api/pedidos', { method: 'POST', body: ... })`.
- */
 export async function enviarPedido(cliente: DadosCliente, itens: ItemPedido[]): Promise<Pedido> {
-  const total = itens.reduce((s, i) => s + i.precoUnitario * i.quantidade, 0);
+  const total = itens.reduce((s, i) => s + i.subtotal, 0);
   const id = gerarCodigo();
   const pedido: Pedido = { id, cliente, itens, total, status: "recebido", criadoEm: new Date().toISOString() };
-
   const todos = lerTodos();
   todos[id] = pedido;
   salvarTodos(todos);
   return pedido;
 }
 
-/** Busca um pedido pelo código. DEPOIS: GET /api/pedidos/:id. */
 export function buscarPedido(id: string): Pedido | null {
   return lerTodos()[id] ?? null;
 }
 
-/**
- * SIMULAÇÃO (só para demonstrar o acompanhamento sem a API):
- * avança o status com base no tempo desde a criação do pedido.
- * Quando a API existir, o status virá de verdade da cozinha e isto some.
- */
-export function statusSimulado(pedido: Pedido): StatusPedido {
-  const segundos = (Date.now() - new Date(pedido.criadoEm).getTime()) / 1000;
-  if (segundos < 15) return "recebido";
-  if (segundos < 40) return "preparando";
-  return "pronto";
+export function buscarTodosPedidos(): Pedido[] {
+  const todos = lerTodos();
+  return Object.values(todos).sort((a, b) => new Date(b.criadoEm).getTime() - new Date(a.criadoEm).getTime());
 }
 
-// Código curto e fácil de ditar no balcão, ex.: "CP-7F3K".
+export function atualizarStatus(id: string, novoStatus: StatusPedido) {
+  const todos = lerTodos();
+  if (todos[id]) {
+    todos[id].status = novoStatus;
+    salvarTodos(todos);
+  }
+}
+
+export function removerPedido(id: string) {
+  const todos = lerTodos();
+  delete todos[id];
+  salvarTodos(todos);
+}
+
 function gerarCodigo(): string {
   const letras = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let s = "";
@@ -108,9 +102,8 @@ function gerarCodigo(): string {
   return `CP-${s}`;
 }
 
-/** Mensagem de WhatsApp com o resumo (canal atual da loja + confirmação). */
 export function mensagemWhatsApp(pedido: Pedido): string {
-  const linhas = pedido.itens.map((i) => `• ${i.quantidade}x ${i.nome}`);
+  const linhas = pedido.itens.map((i) => `${i.quantidade}x ${i.nome}`);
   return [
     `*Pedido ${pedido.id}* — retirada`,
     `Cliente: ${pedido.cliente.nome}`,
