@@ -74,7 +74,7 @@ export default function Pagina() {
 
       {/* Busca + categorias (ficam grudadas no topo ao rolar) */}
       <div className="sticky top-0 z-30 border-b border-black/5 bg-creme-50/95 backdrop-blur">
-        <div className="mx-auto max-w-3xl px-5 py-3">
+        <div className="mx-auto max-w-5xl px-5 py-3">
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-black/35" />
             <input
@@ -102,11 +102,11 @@ export default function Pagina() {
       </div>
 
       {/* Grade de produtos */}
-      <section className="mx-auto max-w-3xl px-5 py-5">
+      <section className="mx-auto max-w-5xl px-5 py-5">
         {produtos.length === 0 ? (
           <p className="py-16 text-center text-sm text-black/50">Nenhum produto encontrado.</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
             {produtos.map((p) => (
               <ProdutoCard
                 key={p.id}
@@ -123,7 +123,7 @@ export default function Pagina() {
       {/* Barra fixa embaixo com o total e botão do carrinho */}
       {carrinho.totalItens > 0 && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-black/10 bg-white/95 backdrop-blur">
-          <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-5 py-3">
+          <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3">
             <div>
               <p className="font-serif text-xl font-bold text-verde-800">{formatarPreco(carrinho.totalValor)}</p>
               <p className="text-xs text-black/55">{carrinho.totalItens} {carrinho.totalItens === 1 ? "item" : "itens"}</p>

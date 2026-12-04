@@ -11,22 +11,20 @@ export type Produto = {
   categoria: string;
   imagem: string;
   disponivel: boolean;
-  destaque?: boolean; // aparece com selo (ex.: combo promocional)
+  destaque?: boolean;
 };
 
-// Dados da loja (também viriam da API/configuração depois).
 export const LOJA = {
   nome: "Culinária do Portugal",
   tagline: "Comida de buteco · congelados para fritar",
   cidade: "Ariquemes · RO",
   instagram: "https://www.instagram.com/culinarias_do_portugal",
   instagramArroba: "@culinarias_do_portugal",
-  whatsapp: "5569993586744", // 69 99358-6744
-  // Retirada no balcão (primeira entrega é só retirada, sem taxa de entrega).
+  whatsapp: "5569993586744",
   enderecoRetirada: "Combine o ponto de retirada pelo WhatsApp",
 };
 
-export const CATEGORIAS = ["Todos", "Croquetes", "Combos"] as const;
+export const CATEGORIAS = ["Todos", "Croquetes"] as const;
 
 export const PRODUTOS: Produto[] = [
   {
@@ -62,17 +60,16 @@ export const PRODUTOS: Produto[] = [
     descricao: "Pernil suíno com um toque de pimenta biquinho.",
     preco: 25,
     categoria: "Croquetes",
-    imagem: "/produtos/pernil.png",
+    imagem: "/produtos/pernil.webp",
     disponivel: true,
   },
   {
-    id: "combo-4-sabores",
-    nome: "Combo 4 Sabores · 80 unidades",
-    descricao: "80 croquetes congelados nos 4 sabores. Ideal para reuniões e vendas.",
-    preco: 89.9,
-    categoria: "Combos",
-    imagem: "/produtos/combo.webp",
+    id: "croq-pirarucu",
+    nome: "Croquete de Filé de Pirarucu com Mandioca",
+    descricao: "Filé de pirarucu amazônico com mandioca. Sabor regional.",
+    preco: 34.99,
+    categoria: "Croquetes",
+    imagem: "/produtos/pirarucu.png",
     disponivel: true,
-    destaque: true,
   },
 ];
