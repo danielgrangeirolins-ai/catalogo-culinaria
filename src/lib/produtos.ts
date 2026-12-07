@@ -63,13 +63,4 @@ export const PRODUTOS: Produto[] = [
     imagem: "/produtos/pernil.webp",
     disponivel: true,
   },
-  {
-    id: "croq-pirarucu",
-    nome: "Croquete de Filé de Pirarucu com Mandioca",
-    descricao: "Filé de pirarucu amazônico com mandioca. Sabor regional.",
-    preco: 34.99,
-    categoria: "Croquetes",
-    imagem: "/produtos/pirarucu.png",
-    disponivel: true,
-  },
 ];
