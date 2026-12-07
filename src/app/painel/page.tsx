@@ -5,11 +5,12 @@ import {
   LayoutDashboard, ShoppingBag, Users, DollarSign,
   Clock, CheckCircle2, Package, ChefHat,
   TrendingUp, ArrowRight, Trash2, RefreshCw, Search,
+  Globe, Store,
 } from "lucide-react";
 import { formatarPreco } from "@/lib/formato";
 import { formatarTelefone } from "@/lib/formato";
 import {
-  type Pedido, type StatusPedido, ETAPAS,
+  type Pedido, type StatusPedido, type OrigemPedido, ETAPAS,
   buscarTodosPedidos, atualizarStatus, removerPedido,
 } from "@/lib/pedidos";
 
@@ -89,6 +90,7 @@ export default function Painel() {
   const [aba, setAba] = useState<Aba>("pedidos");
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [filtroStatus, setFiltroStatus] = useState<StatusPedido | "todos">("todos");
+  const [filtroOrigem, setFiltroOrigem] = useState<OrigemPedido | "todos">("todos");
   const [buscaCliente, setBuscaCliente] = useState("");
 
   const carregar = useCallback(() => setPedidos(buscarTodosPedidos()), []);
@@ -209,7 +211,14 @@ export default function Painel() {
                         const prox = PROXIMO[p.status];
                         return (
                           <tr key={p.id} className={p.status === "retirado" ? "opacity-50" : ""}>
-                            <td className="px-4 py-3 font-bold text-gray-900">{p.id}</td>
+                            <td className="px-4 py-3">
+                              <span className="font-bold text-gray-900">{p.id}</span>
+                              <span className={`ml-1.5 inline-flex items-center rounded px-1 py-0.5 text-[10px] font-semibold ${
+                                (p.origem ?? "online") === "online" ? "bg-blue-50 text-blue-600" : "bg-purple-50 text-purple-600"
+                              }`}>
+                                {(p.origem ?? "online") === "online" ? "Online" : "Local"}
+                              </span>
+                            </td>
                             <td className="px-4 py-3">
                               <p className="font-medium text-gray-800">{p.cliente.nome}</p>
                               <p className="text-xs text-gray-400">{p.cliente.telefone}</p>
@@ -299,88 +308,115 @@ export default function Painel() {
 
         {/* ===== ABA FINANCEIRO ===== */}
         {aba === "financeiro" && (
-          <>
-            {/* Cards resumo */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-amber-100">
-                    <Clock className="size-5 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Em andamento</p>
-                    <p className="text-xl font-bold text-gray-900">{formatarPreco(totalVendas)}</p>
-                    <p className="text-xs text-gray-400">{contagem.recebido + contagem.preparando + contagem.pronto} pedido{contagem.recebido + contagem.preparando + contagem.pronto !== 1 ? "s" : ""}</p>
-                  </div>
+          (() => {
+            const pedidosFin = filtroOrigem === "todos" ? pedidos : pedidos.filter((p) => (p.origem ?? "online") === filtroOrigem);
+            const finAndamento = pedidosFin.filter((p) => p.status !== "retirado").reduce((s, p) => s + p.total, 0);
+            const finFinalizado = pedidosFin.filter((p) => p.status === "retirado").reduce((s, p) => s + p.total, 0);
+            const finTotal = pedidosFin.reduce((s, p) => s + p.total, 0);
+            const qtdAndamento = pedidosFin.filter((p) => p.status !== "retirado").length;
+            const qtdFinalizado = pedidosFin.filter((p) => p.status === "retirado").length;
+            return (
+              <>
+                {/* Filtro de origem */}
+                <div className="mb-4 flex items-center gap-2">
+                  {([
+                    { id: "todos" as const, nome: "Todos", icone: TrendingUp },
+                    { id: "online" as const, nome: "Online", icone: Globe },
+                    { id: "local" as const, nome: "Loja física", icone: Store },
+                  ]).map((f) => (
+                    <button
+                      key={f.id}
+                      onClick={() => setFiltroOrigem(f.id)}
+                      className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${
+                        filtroOrigem === f.id
+                          ? "bg-verde-700 text-white shadow-sm"
+                          : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+                      }`}
+                    >
+                      <f.icone className="size-4" /> {f.nome}
+                    </button>
+                  ))}
                 </div>
-              </div>
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-green-100">
-                    <CheckCircle2 className="size-5 text-green-600" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Finalizados</p>
-                    <p className="text-xl font-bold text-gray-900">{formatarPreco(totalFinalizado)}</p>
-                    <p className="text-xs text-gray-400">{contagem.retirado} pedido{contagem.retirado !== 1 ? "s" : ""}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="rounded-xl border bg-white p-5 shadow-sm">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-full bg-verde-100">
-                    <TrendingUp className="size-5 text-verde-700" />
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Total geral</p>
-                    <p className="text-xl font-bold text-verde-800">{formatarPreco(totalGeral)}</p>
-                    <p className="text-xs text-gray-400">{pedidos.length} pedido{pedidos.length !== 1 ? "s" : ""}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            {/* Produtos mais vendidos */}
-            <div className="mt-5 rounded-xl border bg-white p-5 shadow-sm">
-              <h2 className="mb-3 text-sm font-bold text-gray-900">Produtos mais vendidos</h2>
-              {(() => {
-                const mapa = new Map<string, { nome: string; qtd: number; total: number }>();
-                for (const p of pedidos) {
-                  for (const i of p.itens) {
-                    const atual = mapa.get(i.produtoId) ?? { nome: i.nome, qtd: 0, total: 0 };
-                    atual.qtd += i.quantidade;
-                    atual.total += i.subtotal;
-                    mapa.set(i.produtoId, atual);
-                  }
-                }
-                const lista = Array.from(mapa.values()).sort((a, b) => b.qtd - a.qtd);
-                if (lista.length === 0) return <p className="text-sm text-gray-400">Nenhum dado ainda.</p>;
-                const maxQtd = lista[0].qtd;
-                return (
-                  <div className="space-y-2">
-                    {lista.map((item, idx) => (
-                      <div key={idx} className="flex items-center gap-3">
-                        <span className="w-6 text-right text-xs font-bold text-gray-400">{idx + 1}.</span>
-                        <div className="flex-1">
-                          <div className="flex justify-between text-sm">
-                            <span className="font-medium text-gray-800">{item.nome}</span>
-                            <span className="text-gray-500">{item.qtd} un · {formatarPreco(item.total)}</span>
-                          </div>
-                          <div className="mt-1 h-1.5 rounded-full bg-gray-100">
-                            <div className="h-1.5 rounded-full bg-verde-600 transition-all" style={{ width: `${(item.qtd / maxQtd) * 100}%` }} />
-                          </div>
-                        </div>
+                {/* Cards resumo */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border bg-white p-5 shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 items-center justify-center rounded-full bg-amber-100">
+                        <Clock className="size-5 text-amber-600" />
                       </div>
-                    ))}
+                      <div>
+                        <p className="text-xs text-gray-500">Em andamento</p>
+                        <p className="text-xl font-bold text-gray-900">{formatarPreco(finAndamento)}</p>
+                        <p className="text-xs text-gray-400">{qtdAndamento} pedido{qtdAndamento !== 1 ? "s" : ""}</p>
+                      </div>
+                    </div>
                   </div>
-                );
-              })()}
-            </div>
+                  <div className="rounded-xl border bg-white p-5 shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 items-center justify-center rounded-full bg-green-100">
+                        <CheckCircle2 className="size-5 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">Finalizados</p>
+                        <p className="text-xl font-bold text-gray-900">{formatarPreco(finFinalizado)}</p>
+                        <p className="text-xs text-gray-400">{qtdFinalizado} pedido{qtdFinalizado !== 1 ? "s" : ""}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="rounded-xl border bg-white p-5 shadow-sm">
+                    <div className="flex items-center gap-3">
+                      <div className="flex size-10 items-center justify-center rounded-full bg-verde-100">
+                        <TrendingUp className="size-5 text-verde-700" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-gray-500">Total geral</p>
+                        <p className="text-xl font-bold text-verde-800">{formatarPreco(finTotal)}</p>
+                        <p className="text-xs text-gray-400">{pedidosFin.length} pedido{pedidosFin.length !== 1 ? "s" : ""}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-            <p className="mt-4 rounded-xl border border-dashed border-gray-300 bg-white p-4 text-center text-xs text-gray-400">
-              Vendas do estabelecimento físico: em breve (aguardando definição com Douglas)
-            </p>
-          </>
+                {/* Produtos mais vendidos */}
+                <div className="mt-5 rounded-xl border bg-white p-5 shadow-sm">
+                  <h2 className="mb-3 text-sm font-bold text-gray-900">Produtos mais vendidos</h2>
+                  {(() => {
+                    const mapa = new Map<string, { nome: string; qtd: number; total: number }>();
+                    for (const p of pedidosFin) {
+                      for (const i of p.itens) {
+                        const atual = mapa.get(i.produtoId) ?? { nome: i.nome, qtd: 0, total: 0 };
+                        atual.qtd += i.quantidade;
+                        atual.total += i.subtotal;
+                        mapa.set(i.produtoId, atual);
+                      }
+                    }
+                    const lista = Array.from(mapa.values()).sort((a, b) => b.qtd - a.qtd);
+                    if (lista.length === 0) return <p className="text-sm text-gray-400">Nenhum dado ainda.</p>;
+                    const maxQtd = lista[0].qtd;
+                    return (
+                      <div className="space-y-2">
+                        {lista.map((item, idx) => (
+                          <div key={idx} className="flex items-center gap-3">
+                            <span className="w-6 text-right text-xs font-bold text-gray-400">{idx + 1}.</span>
+                            <div className="flex-1">
+                              <div className="flex justify-between text-sm">
+                                <span className="font-medium text-gray-800">{item.nome}</span>
+                                <span className="text-gray-500">{item.qtd} un · {formatarPreco(item.total)}</span>
+                              </div>
+                              <div className="mt-1 h-1.5 rounded-full bg-gray-100">
+                                <div className="h-1.5 rounded-full bg-verde-600 transition-all" style={{ width: `${(item.qtd / maxQtd) * 100}%` }} />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </>
+            );
+          })()
         )}
       </div>
     </div>

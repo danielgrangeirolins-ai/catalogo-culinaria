@@ -20,6 +20,7 @@ export type DadosCliente = {
 };
 
 export type StatusPedido = "recebido" | "preparando" | "pronto" | "retirado";
+export type OrigemPedido = "online" | "local";
 
 export const ETAPAS: { id: StatusPedido; nome: string; descricao: string }[] = [
   { id: "recebido", nome: "Pedido recebido", descricao: "A loja recebeu seu pedido." },
@@ -33,6 +34,7 @@ export type Pedido = {
   itens: ItemPedido[];
   total: number;
   status: StatusPedido;
+  origem: OrigemPedido;
   criadoEm: string;
 };
 
@@ -62,10 +64,10 @@ export function montarItens(carrinho: { produto: Produto; quantidade: number }[]
   }));
 }
 
-export async function enviarPedido(cliente: DadosCliente, itens: ItemPedido[]): Promise<Pedido> {
+export async function enviarPedido(cliente: DadosCliente, itens: ItemPedido[], origem: OrigemPedido = "online"): Promise<Pedido> {
   const total = itens.reduce((s, i) => s + i.subtotal, 0);
   const id = gerarCodigo();
-  const pedido: Pedido = { id, cliente, itens, total, status: "recebido", criadoEm: new Date().toISOString() };
+  const pedido: Pedido = { id, cliente, itens, total, status: "recebido", origem, criadoEm: new Date().toISOString() };
   const todos = lerTodos();
   todos[id] = pedido;
   salvarTodos(todos);
