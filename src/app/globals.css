@@ -87,9 +87,3 @@ body {
   to { transform: translateX(0); }
 }
 .animar-gaveta { animation: gaveta 0.25s ease-out; }
-
-@keyframes pulsar {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(255 182 39 / 0.6); }
-  50% { box-shadow: 0 0 0 8px rgb(255 182 39 / 0); }
-}
-.animar-pulsar { animation: pulsar 1.8s ease-in-out infinite; }

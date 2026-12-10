@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChefHat, MessageCircle, PackageCheck, Plus, Receipt } from "lucide-react";
+import { Check, MessageCircle, Plus } from "lucide-react";
 import { formatarPreco } from "@/lib/formato";
 import { LOJA } from "@/lib/produtos";
 import { ETAPAS, mensagemWhatsApp, buscarPedido, type Pedido, type StatusPedido } from "@/lib/pedidos";
 
-const ICONES = [Receipt, ChefHat, PackageCheck];
+const ICONES = ["🧾", "👨‍🍳", "🛍️"];
 
 export function Acompanhamento({ pedido: pedidoInicial, aoNovoPedido }: { pedido: Pedido; aoNovoPedido: () => void }) {
   const [status, setStatus] = useState<StatusPedido>(pedidoInicial.status);
@@ -43,21 +43,29 @@ export function Acompanhamento({ pedido: pedidoInicial, aoNovoPedido }: { pedido
           {ETAPAS.map((etapa, i) => {
             const feito = i < indiceAtual;
             const atual = i === indiceAtual;
-            const Icone = ICONES[i];
             return (
               <li key={etapa.id} className="flex gap-3">
                 <div className="flex flex-col items-center">
                   <span
-                    className={`flex size-10 items-center justify-center rounded-botao transition ${
-                      feito ? "bg-sucesso text-white" : atual ? "animar-pulsar bg-mostarda text-grafite" : "bg-nevoa text-grafite/30"
-                    }`}
+                    aria-hidden="true"
+                    className={`relative flex size-12 items-center justify-center rounded-botao border text-2xl transition ${
+                      atual ? "border-grafite/20 bg-white shadow-md shadow-grafite/10" : "border-transparent bg-nevoa"
+                    } ${feito || atual ? "" : "opacity-40 grayscale"}`}
                   >
-                    {feito ? <Check className="size-5" /> : <Icone className="size-5" />}
+                    {ICONES[i]}
+                    {feito && (
+                      <span className="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full border-2 border-white bg-sucesso text-white">
+                        <Check className="size-3" strokeWidth={3} />
+                      </span>
+                    )}
                   </span>
                   {i < ETAPAS.length - 1 && <span className={`my-1 w-0.5 flex-1 rounded ${feito ? "bg-sucesso" : "bg-grafite/10"}`} />}
                 </div>
-                <div className={`pt-1.5 pb-6 ${feito || atual ? "" : "opacity-50"}`}>
-                  <p className="font-display text-sm font-semibold">{etapa.nome}</p>
+                <div className={`pt-2 pb-6 ${feito || atual ? "" : "opacity-50"}`}>
+                  <p className="font-display text-sm font-semibold">
+                    {etapa.nome}
+                    {atual && <span className="badge ml-2 bg-mostarda/25 align-middle text-grafite">Agora</span>}
+                  </p>
                   <p className="text-xs text-grafite/55">{etapa.descricao}</p>
                 </div>
               </li>

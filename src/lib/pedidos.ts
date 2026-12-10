@@ -4,6 +4,7 @@
 // sozinho. Quando a API existir, trocamos só o corpo das funções abaixo.
 
 import type { Produto } from "./produtos";
+import { LIMITE_NOME, LIMITE_OBS, apenasDigitos, formatarPreco, formatarTelefone, limparTexto } from "./formato";
 
 export type ItemPedido = {
   produtoId: string;
@@ -64,7 +65,18 @@ export function montarItens(carrinho: { produto: Produto; quantidade: number }[]
   }));
 }
 
-export async function enviarPedido(cliente: DadosCliente, itens: ItemPedido[], origem: OrigemPedido = "online"): Promise<Pedido> {
+// A API do Douglas precisa repetir estes limites no servidor.
+function limparCliente(c: DadosCliente): DadosCliente {
+  const observacao = c.observacao ? limparTexto(c.observacao, LIMITE_OBS) : "";
+  return {
+    nome: limparTexto(c.nome, LIMITE_NOME),
+    telefone: apenasDigitos(c.telefone).slice(0, 11),
+    observacao: observacao || undefined,
+  };
+}
+
+export async function enviarPedido(dados: DadosCliente, itens: ItemPedido[], origem: OrigemPedido = "online"): Promise<Pedido> {
+  const cliente = limparCliente(dados);
   const total = itens.reduce((s, i) => s + i.subtotal, 0);
   const id = gerarCodigo();
   const pedido: Pedido = { id, cliente, itens, total, status: "recebido", origem, criadoEm: new Date().toISOString() };
@@ -105,16 +117,19 @@ function gerarCodigo(): string {
 }
 
 export function mensagemWhatsApp(pedido: Pedido): string {
-  const linhas = pedido.itens.map((i) => `${i.quantidade}x ${i.nome}`);
+  const obs = pedido.cliente.observacao ? limparTexto(pedido.cliente.observacao, LIMITE_OBS) : "";
   return [
-    `*Pedido ${pedido.id}* — retirada`,
-    `Cliente: ${pedido.cliente.nome}`,
-    "",
-    ...linhas,
-    "",
-    `Total: ${pedido.total.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}`,
-    pedido.cliente.observacao ? `Obs.: ${pedido.cliente.observacao}` : "",
-  ]
-    .filter(Boolean)
-    .join("\n");
+    `Olá! Fiz um pedido pelo cardápio digital.`,
+    ``,
+    `*Pedido:* ${pedido.id}`,
+    `*Tipo:* Retirada na loja`,
+    `*Nome:* ${limparTexto(pedido.cliente.nome, LIMITE_NOME)}`,
+    `*Telefone:* ${formatarTelefone(pedido.cliente.telefone)}`,
+    ``,
+    `*Itens:*`,
+    ...pedido.itens.map((i) => `• ${i.quantidade}x ${i.nome} (${formatarPreco(i.subtotal)})`),
+    ``,
+    `*Total:* ${formatarPreco(pedido.total)}`,
+    ...(obs ? [``, `*Observação:* ${obs}`] : []),
+  ].join("\n");
 }

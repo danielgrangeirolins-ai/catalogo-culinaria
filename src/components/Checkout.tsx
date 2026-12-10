@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Loader2, Store } from "lucide-react";
-import { apenasDigitos, formatarPreco, formatarTelefone } from "@/lib/formato";
+import { ArrowLeft, Loader2 } from "lucide-react";
+import { LIMITE_NOME, LIMITE_OBS, apenasDigitos, formatarPreco, formatarTelefone } from "@/lib/formato";
 import { LOJA } from "@/lib/produtos";
 import type { DadosCliente } from "@/lib/pedidos";
 import type { ItemCarrinho } from "./useCarrinho";
@@ -43,13 +43,13 @@ export function Checkout({
 
       <h1 className="font-display text-3xl font-bold">Finalizar pedido</h1>
 
-      <div className="mt-4 flex items-start gap-3 rounded-card bg-grafite p-4 text-white">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-botao bg-laranja text-grafite">
-          <Store className="size-5" />
+      <div className="mt-4 flex items-center gap-3 rounded-card border border-grafite/8 bg-white p-4">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-botao bg-nevoa text-2xl" aria-hidden="true">
+          🏪
         </span>
         <div>
           <p className="font-display text-sm font-semibold">Retirada na loja</p>
-          <p className="mt-0.5 text-xs text-white/65">{LOJA.enderecoRetirada}</p>
+          <p className="mt-0.5 text-xs text-grafite/55">{LOJA.enderecoRetirada}</p>
         </div>
       </div>
 
@@ -74,7 +74,7 @@ export function Checkout({
       <div className="mt-5 space-y-4">
         <div>
           <label htmlFor="nome" className="mb-1.5 block text-sm font-semibold">Nome <span className="text-laranja">*</span></label>
-          <input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome"
+          <input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome" maxLength={LIMITE_NOME}
             className={`campo ${erros.nome ? "campo-erro" : ""}`} autoComplete="name" />
           {erros.nome && <p className="mt-1 text-xs font-medium text-alerta">{erros.nome}</p>}
         </div>
@@ -86,9 +86,15 @@ export function Checkout({
           {erros.telefone && <p className="mt-1 text-xs font-medium text-alerta">{erros.telefone}</p>}
         </div>
         <div>
-          <label htmlFor="obs" className="mb-1.5 block text-sm font-semibold">Observação <span className="font-normal text-grafite/45">(opcional)</span></label>
-          <textarea id="obs" rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)}
-            placeholder="Ex.: horário que vou retirar" className="campo resize-none" />
+          <label htmlFor="obs" className="mb-1.5 flex justify-between text-sm font-semibold">
+            <span>Observação <span className="font-normal text-grafite/45">(opcional)</span></span>
+            <span className={`preco text-xs font-medium ${observacao.length >= LIMITE_OBS ? "text-alerta" : "text-grafite/40"}`}>
+              {observacao.length}/{LIMITE_OBS}
+            </span>
+          </label>
+          <textarea id="obs" rows={2} value={observacao} maxLength={LIMITE_OBS}
+            onChange={(e) => setObservacao(e.target.value.slice(0, LIMITE_OBS))}
+            placeholder="Ex.: vou retirar às 18h" className="campo resize-none" />
         </div>
       </div>
 
