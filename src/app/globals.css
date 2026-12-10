@@ -1,49 +1,78 @@
 @import "tailwindcss";
 
-/* Paleta inspirada na marca: verde escuro + dourado + vermelho, fundo creme. */
+/* Identidade TôBROCADO (manual da marca v1.0) */
 @theme {
-  --color-verde-900: #0c2a1e;
-  --color-verde-800: #103626;
-  --color-verde-700: #184d37;
-  --color-verde-600: #1f6347;
-  --color-dourado-400: #e3c272;
-  --color-dourado-500: #c79a3b;
-  --color-dourado-600: #a9801f;
-  --color-vermelho-600: #a62a22;
-  --color-creme-50: #faf6ee;
-  --color-creme-100: #f3ebdc;
-  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --color-laranja: #ff6b35;
+  --color-laranja-escuro: #e85a26;
+  --color-roxo: #7b2d8e;
+  --color-mostarda: #ffb627;
+  --color-grafite: #1d1b2b;
+  --color-grafite-2: #2a2740;
+  --color-nevoa: #f8f9fa;
+  --color-sucesso: #06a77d;
+  --color-alerta: #d62828;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-badge: 8px;
+  --radius-botao: 12px;
+  --radius-card: 16px;
+}
+
+@layer base {
+  *, ::before, ::after { border-color: rgb(29 27 43 / 0.1); }
 }
 
 html { scroll-behavior: smooth; }
 body {
-  @apply bg-creme-50 text-[#2a2118] antialiased;
+  @apply bg-nevoa text-grafite antialiased;
 }
 
+/* Grafite sobre laranja/mostarda passa em AA; branco só sobre roxo, grafite, verde e vermelho. */
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition
+  @apply inline-flex items-center justify-center gap-2 rounded-botao px-4 py-3 text-sm font-semibold transition
     active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50
-    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dourado-500;
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-laranja;
 }
-@utility btn-ouro {
-  @apply btn bg-dourado-500 text-verde-900 shadow-sm hover:bg-dourado-400;
+@utility btn-primario {
+  @apply btn bg-laranja text-grafite shadow-sm shadow-laranja/30 hover:bg-laranja-escuro;
 }
-@utility btn-verde {
-  @apply btn bg-verde-700 text-creme-50 hover:bg-verde-600;
+@utility btn-secundario {
+  @apply btn border-[1.5px] border-grafite bg-white text-grafite hover:bg-nevoa;
 }
-@utility btn-fantasma {
-  @apply btn border border-verde-700/20 bg-white text-verde-800 hover:bg-creme-100;
+@utility btn-escuro {
+  @apply btn bg-grafite text-white hover:bg-grafite-2;
+}
+@utility btn-sucesso {
+  @apply btn bg-sucesso text-white hover:brightness-110;
 }
 @utility campo {
-  @apply w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-base outline-none transition
-    focus:border-dourado-500 focus:ring-2 focus:ring-dourado-400/40
-    placeholder:text-black/35;
+  @apply w-full rounded-botao border border-grafite/15 bg-white px-4 py-3 text-base outline-none transition
+    focus:border-laranja focus:ring-4 focus:ring-laranja/15
+    placeholder:text-grafite/35;
 }
 @utility campo-erro {
-  @apply border-vermelho-600 focus:border-vermelho-600 focus:ring-vermelho-600/20;
+  @apply border-alerta focus:border-alerta focus:ring-alerta/15;
+}
+@utility badge {
+  @apply inline-flex items-center gap-1 rounded-badge px-2 py-0.5 text-[11px] font-bold;
+}
+@utility preco {
+  @apply font-sans font-bold tabular-nums;
 }
 
-/* Esconde a barra de rolagem dos filtros (visual limpo no celular). */
+/* Padrão de pontos do manual (pontos cinza com roxo e laranja espalhados). */
+.padrao-pontos {
+  background-color: var(--color-grafite);
+  background-image:
+    radial-gradient(circle, rgb(255 107 53 / 0.9) 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(123 45 142 / 0.95) 1.5px, transparent 2px),
+    radial-gradient(circle, rgb(255 255 255 / 0.12) 1.2px, transparent 1.6px);
+  background-size: 96px 72px, 96px 72px, 24px 24px;
+  background-position: 12px 60px, 60px 12px, 0 0;
+}
+
 .sem-scrollbar::-webkit-scrollbar { display: none; }
 .sem-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -52,3 +81,15 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 .animar-sobe { animation: sobe 0.25s ease-out; }
+
+@keyframes gaveta {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+.animar-gaveta { animation: gaveta 0.25s ease-out; }
+
+@keyframes pulsar {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 182 39 / 0.6); }
+  50% { box-shadow: 0 0 0 8px rgb(255 182 39 / 0); }
+}
+.animar-pulsar { animation: pulsar 1.8s ease-in-out infinite; }

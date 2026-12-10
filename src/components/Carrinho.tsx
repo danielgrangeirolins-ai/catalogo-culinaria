@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { useEffect } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { formatarPreco } from "@/lib/formato";
 import type { ItemCarrinho } from "./useCarrinho";
 
-/** Gaveta do carrinho (abre pela direita). Lista os itens e leva ao checkout. */
 export function Carrinho({
   aberto,
   itens,
@@ -25,53 +25,60 @@ export function Carrinho({
   onRemover: (id: string) => void;
   aoFinalizar: () => void;
 }) {
+  useEffect(() => {
+    if (!aberto) return;
+    const tecla = (e: KeyboardEvent) => e.key === "Escape" && aoFechar();
+    window.addEventListener("keydown", tecla);
+    return () => window.removeEventListener("keydown", tecla);
+  }, [aberto, aoFechar]);
+
   if (!aberto) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={aoFechar}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-grafite/60 backdrop-blur-[2px]" onClick={aoFechar}>
       <aside
         role="dialog"
         aria-label="Carrinho"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-md flex-col bg-creme-50 shadow-2xl animar-sobe"
+        className="flex h-full w-full max-w-md flex-col bg-nevoa shadow-2xl animar-gaveta"
       >
-        <div className="flex items-center justify-between bg-verde-800 px-5 py-4 text-creme-50">
-          <h2 className="flex items-center gap-2 text-base font-bold">
-            <ShoppingBag className="size-5 text-dourado-400" /> Seu pedido
+        <div className="flex items-center justify-between bg-grafite px-5 py-4 text-white">
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+            <ShoppingBag className="size-5 text-laranja" /> Seu pedido
           </h2>
-          <button onClick={aoFechar} aria-label="Fechar" className="rounded-lg p-1 hover:bg-white/10">
+          <button onClick={aoFechar} aria-label="Fechar" className="rounded-botao p-1.5 hover:bg-white/10">
             <X className="size-5" />
           </button>
         </div>
 
         {itens.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-black/50">
-            <ShoppingBag className="size-10 text-black/20" />
-            <p className="text-sm">Seu carrinho está vazio.<br />Escolha seus croquetes 😋</p>
+          <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center text-grafite/50">
+            <ShoppingBag className="size-10 text-grafite/20" />
+            <p className="text-sm">Seu carrinho está vazio.<br />Escolha seus croquetes.</p>
           </div>
         ) : (
-          <ul className="flex-1 divide-y divide-black/5 overflow-y-auto">
+          <ul className="flex-1 space-y-2 overflow-y-auto p-4">
             {itens.map(({ produto, quantidade }) => (
-              <li key={produto.id} className="flex gap-3 p-4">
-                <img src={produto.imagem} alt="" className="size-16 shrink-0 rounded-xl object-cover" />
+              <li key={produto.id} className="flex gap-3 rounded-card border border-grafite/8 bg-white p-3">
+                <img src={produto.imagem} alt="" className="size-16 shrink-0 rounded-botao object-cover" />
                 <div className="flex flex-1 flex-col">
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm leading-snug font-semibold text-verde-900">{produto.nome}</p>
-                    <button onClick={() => onRemover(produto.id)} aria-label="Remover" className="text-black/30 hover:text-vermelho-600">
+                    <p className="font-display text-sm leading-snug font-semibold">{produto.nome}</p>
+                    <button onClick={() => onRemover(produto.id)} aria-label="Remover" className="text-grafite/30 hover:text-alerta">
                       <Trash2 className="size-4" />
                     </button>
                   </div>
                   <div className="mt-auto flex items-center justify-between pt-2">
-                    <div className="flex items-center gap-1 rounded-lg border border-black/10 bg-white">
-                      <button onClick={() => onMenos(produto.id)} aria-label="Diminuir" className="p-1.5 text-verde-800">
-                        <Minus className="size-4" />
+                    <div className="flex items-center gap-1 rounded-botao bg-nevoa p-0.5">
+                      <button onClick={() => onMenos(produto.id)} aria-label="Diminuir" className="rounded-[9px] p-1.5 hover:bg-white">
+                        <Minus className="size-3.5" />
                       </button>
-                      <span className="min-w-6 text-center text-sm font-bold">{quantidade}</span>
-                      <button onClick={() => onMais(produto.id)} aria-label="Aumentar" className="p-1.5 text-verde-800">
-                        <Plus className="size-4" />
+                      <span className="preco min-w-6 text-center text-sm">{quantidade}</span>
+                      <button onClick={() => onMais(produto.id)} aria-label="Aumentar" className="rounded-[9px] bg-laranja p-1.5 text-grafite">
+                        <Plus className="size-3.5" />
                       </button>
                     </div>
-                    <span className="font-serif font-bold text-verde-800">{formatarPreco(produto.preco * quantidade)}</span>
+                    <span className="preco">{formatarPreco(produto.preco * quantidade)}</span>
                   </div>
                 </div>
               </li>
@@ -80,15 +87,15 @@ export function Carrinho({
         )}
 
         {itens.length > 0 && (
-          <div className="space-y-3 border-t border-black/10 bg-white p-5">
+          <div className="space-y-3 border-t border-grafite/10 bg-white p-5">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-black/60">Total</span>
-              <span className="font-serif text-2xl font-bold text-verde-800">{formatarPreco(totalValor)}</span>
+              <span className="text-sm text-grafite/60">Total</span>
+              <span className="preco font-display text-2xl">{formatarPreco(totalValor)}</span>
             </div>
-            <button onClick={aoFinalizar} className="btn-ouro w-full py-3.5 text-base">
+            <button onClick={aoFinalizar} className="btn-primario w-full py-3.5 text-base">
               Finalizar pedido
             </button>
-            <button onClick={aoFechar} className="btn-fantasma w-full">
+            <button onClick={aoFechar} className="btn-secundario w-full">
               Continuar escolhendo
             </button>
           </div>

@@ -7,7 +7,6 @@ import { LOJA } from "@/lib/produtos";
 import type { DadosCliente } from "@/lib/pedidos";
 import type { ItemCarrinho } from "./useCarrinho";
 
-/** Tela de finalização: nome + telefone (obrigatórios) para pedido de RETIRADA. */
 export function Checkout({
   itens,
   totalValor,
@@ -38,62 +37,67 @@ export function Checkout({
 
   return (
     <div className="mx-auto max-w-lg px-5 py-6 animar-sobe">
-      <button onClick={aoVoltar} className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-verde-700">
+      <button onClick={aoVoltar} className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-grafite/70 hover:text-grafite">
         <ArrowLeft className="size-4" /> Voltar ao cardápio
       </button>
 
-      <div className="rounded-2xl border border-dourado-500/30 bg-verde-800/5 p-4">
-        <p className="flex items-center gap-2 text-sm font-semibold text-verde-800">
-          <Store className="size-4" /> Pedido para <strong>retirada na loja</strong>
-        </p>
-        <p className="mt-1 text-xs text-black/55">{LOJA.enderecoRetirada}</p>
+      <h1 className="font-display text-3xl font-bold">Finalizar pedido</h1>
+
+      <div className="mt-4 flex items-start gap-3 rounded-card bg-grafite p-4 text-white">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-botao bg-laranja text-grafite">
+          <Store className="size-5" />
+        </span>
+        <div>
+          <p className="font-display text-sm font-semibold">Retirada na loja</p>
+          <p className="mt-0.5 text-xs text-white/65">{LOJA.enderecoRetirada}</p>
+        </div>
       </div>
 
-      {/* Resumo */}
-      <div className="mt-5 rounded-2xl border border-black/5 bg-white p-4">
-        <h2 className="mb-3 text-sm font-bold text-verde-900">Resumo</h2>
+      <div className="mt-4 rounded-card border border-grafite/8 bg-white p-4">
+        <h2 className="mb-3 font-display text-base font-semibold">Resumo</h2>
         <ul className="space-y-2 text-sm">
           {itens.map((i) => (
             <li key={i.produto.id} className="flex justify-between gap-3">
-              <span className="text-black/70">{i.quantidade}x {i.produto.nome}</span>
-              <span className="font-medium">{formatarPreco(i.produto.preco * i.quantidade)}</span>
+              <span className="text-grafite/70">
+                <span className="preco text-laranja">{i.quantidade}x</span> {i.produto.nome}
+              </span>
+              <span className="preco font-medium">{formatarPreco(i.produto.preco * i.quantidade)}</span>
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex justify-between border-t border-black/10 pt-3">
+        <div className="mt-3 flex items-center justify-between border-t border-grafite/10 pt-3">
           <span className="font-semibold">Total</span>
-          <span className="font-serif text-lg font-bold text-verde-800">{formatarPreco(totalValor)}</span>
+          <span className="preco font-display text-xl">{formatarPreco(totalValor)}</span>
         </div>
       </div>
 
-      {/* Dados do cliente */}
       <div className="mt-5 space-y-4">
         <div>
-          <label htmlFor="nome" className="mb-1 block text-sm font-semibold text-verde-900">Nome *</label>
+          <label htmlFor="nome" className="mb-1.5 block text-sm font-semibold">Nome <span className="text-laranja">*</span></label>
           <input id="nome" value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Seu nome"
             className={`campo ${erros.nome ? "campo-erro" : ""}`} autoComplete="name" />
-          {erros.nome && <p className="mt-1 text-xs text-vermelho-600">{erros.nome}</p>}
+          {erros.nome && <p className="mt-1 text-xs font-medium text-alerta">{erros.nome}</p>}
         </div>
         <div>
-          <label htmlFor="tel" className="mb-1 block text-sm font-semibold text-verde-900">Telefone (WhatsApp) *</label>
+          <label htmlFor="tel" className="mb-1.5 block text-sm font-semibold">Telefone (WhatsApp) <span className="text-laranja">*</span></label>
           <input id="tel" inputMode="numeric" value={formatarTelefone(telefone)}
             onChange={(e) => setTelefone(e.target.value)} placeholder="(69) 99999-9999"
             className={`campo ${erros.telefone ? "campo-erro" : ""}`} autoComplete="tel" />
-          {erros.telefone && <p className="mt-1 text-xs text-vermelho-600">{erros.telefone}</p>}
+          {erros.telefone && <p className="mt-1 text-xs font-medium text-alerta">{erros.telefone}</p>}
         </div>
         <div>
-          <label htmlFor="obs" className="mb-1 block text-sm font-semibold text-verde-900">Observação (opcional)</label>
+          <label htmlFor="obs" className="mb-1.5 block text-sm font-semibold">Observação <span className="font-normal text-grafite/45">(opcional)</span></label>
           <textarea id="obs" rows={2} value={observacao} onChange={(e) => setObservacao(e.target.value)}
             placeholder="Ex.: horário que vou retirar" className="campo resize-none" />
         </div>
       </div>
 
-      <button onClick={confirmar} disabled={enviando} className="btn-ouro mt-6 w-full py-4 text-base">
-        {enviando ? <Loader2 className="size-5 animate-spin" /> : null}
+      <button onClick={confirmar} disabled={enviando} className="btn-primario mt-6 w-full py-4 text-base">
+        {enviando && <Loader2 className="size-5 animate-spin" />}
         {enviando ? "Enviando..." : "Confirmar pedido de retirada"}
       </button>
-      <p className="mt-2 text-center text-xs text-black/45">
-        Ao confirmar, você poderá acompanhar o preparo e avisar a loja pelo WhatsApp.
+      <p className="mt-2 text-center text-xs text-grafite/45">
+        Depois de confirmar, você acompanha o preparo por aqui.
       </p>
     </div>
   );
