@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ChefHat, Clock, CheckCircle2, Package, ArrowRight, Trash2, RefreshCw } from "lucide-react";
 import { formatarPreco } from "@/lib/formato";
 import { LogoTobrocado } from "@/components/LogoTobrocado";
+import { BotaoSair } from "@/components/BotaoSair";
 import { type Pedido, type StatusPedido, ETAPAS, buscarTodosPedidos, atualizarStatus, removerPedido } from "@/lib/pedidos";
 
 const ICONES_STATUS: Record<StatusPedido, typeof ChefHat> = {
@@ -90,9 +91,12 @@ export default function Cozinha() {
               <p className="text-xs text-white/55">Culinária do Portugal</p>
             </div>
           </div>
-          <button onClick={carregar} className="flex items-center gap-2 rounded-botao bg-white/10 px-3 py-2 text-sm text-white/80 hover:bg-white/15">
-            <RefreshCw className="size-4" /> Atualizar
-          </button>
+          <div className="flex items-center gap-2">
+            <button onClick={carregar} className="flex items-center gap-2 rounded-botao bg-white/10 px-3 py-2 text-sm text-white/80 hover:bg-white/15">
+              <RefreshCw className="size-4" /> Atualizar
+            </button>
+            <BotaoSair />
+          </div>
         </div>
       </header>
 
